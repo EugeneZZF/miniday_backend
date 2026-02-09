@@ -1,0 +1,107 @@
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+
+model User { 
+  id String @id @default(uuid())
+  name String
+  email String @unique
+  password String
+  createdAt DateTime @default(now())
+
+  days Day[]
+}
+
+model Day{
+  id String @id @default(uuid())
+  date DateTime
+  userId String
+  user User @relation(fields: [userId], references: [id])
+
+  morning Morning?
+  afternoon Afternoon?
+  night Night?
+}
+
+model Morning {
+  id String @id @default(uuid())
+  dayId String @unique
+  day Day @relation(fields: [dayId], references: [id])
+
+  answers MorningAnswer[]
+}
+
+model MorningAnswer{
+  id String @id @default(uuid())
+  morningId String
+  morning Morning @relation(fields: [morningId], references: [id])
+
+  questionKey String
+  value Int
+}
+
+model Afternoon {
+  id String @id @default(uuid())
+  dayId String @unique
+  day Day @relation(fields: [dayId], references: [id])
+
+  answers AfternoonAnswer[]
+}
+
+model AfternoonAnswer {
+  id String @id @default(uuid())
+  afternoonId String
+  afternoon Afternoon @relation(fields: [afternoonId], references: [id])
+
+  questionKey String
+  value Int
+}
+
+
+model Night {
+  id String @id @default(uuid())
+  dayId String @unique
+  day Day @relation(fields: [dayId], references: [id])
+
+  answers NightAnswer[]
+}
+
+model NightAnswer {
+  id String @id @default(uuid())
+  nightId String
+  night Night @relation(fields: [nightId], references: [id])
+
+  questionKey String
+  value Int
+}
+
+
+model Question {
+  id    String @id @default(uuid())
+  key   String @unique
+  block DayBlock
+
+  text String
+  type QuestionType
+  meta Json?
+}
+
+enum DayBlock {
+  MORNING
+  AFTERNOON
+  NIGHT
+}
+
+enum QuestionType {
+  SCALE
+  NUMBER
+  SELECT
+  TEXT
+}
